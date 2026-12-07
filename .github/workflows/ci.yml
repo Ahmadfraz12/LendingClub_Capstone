@@ -44,3 +44,26 @@ jobs:
 
       - name: Build Angular app
         run: npm run build
+    docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker images
+        run: docker compose build
+
+      - name: Start containers
+        run: docker compose up -d
+
+      - name: Smoke test the running app
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:8080/api/health; then exit 0; fi
+            sleep 3
+          done
+          docker compose logs
+          exit 1
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down
