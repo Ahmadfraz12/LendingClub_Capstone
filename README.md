@@ -99,3 +99,16 @@ of inactivity — the first request after idle time may take 30-60 seconds.
 ## Disclaimer
 
 This is a research/teaching prototype. It is not a real credit decision tool and should not be used for actual lending decisions.
+## Run with Docker
+
+Requires Docker Desktop.
+
+    docker compose up --build
+
+Then open http://localhost:8080
+
+- `backend` container: Flask + gunicorn + XGBoost model (port 5000, internal only)
+- `frontend` container: nginx serving the Angular build and forwarding /api to the backend
+- Stop with: `docker compose down`
+
+CI (GitHub Actions) builds both images and runs a health-check smoke test on every push.
