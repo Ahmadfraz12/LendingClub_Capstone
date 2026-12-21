@@ -1,0 +1,24 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "php-api/**"
+      - ".github/workflows/backend-ci.yml"
+  pull_request:
+    paths:
+      - "php-api/**"
+      - ".github/workflows/backend-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Build the test stage (runs the PHP parity and rules tests)
+        run: docker build --target test --progress=plain -t lc-test ./php-api

@@ -1,5 +1,9 @@
 # LendingClub Loan Default Predictor
 
+[![Backend CI](https://github.com/Ahmadfraz12/LendingClub_Capstone/actions/workflows/backend-ci.yml/badge.svg)](https://github.com/Ahmadfraz12/LendingClub_Capstone/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/Ahmadfraz12/LendingClub_Capstone/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/Ahmadfraz12/LendingClub_Capstone/actions/workflows/frontend-ci.yml)
+[![Integration E2E](https://github.com/Ahmadfraz12/LendingClub_Capstone/actions/workflows/integration-e2e.yml/badge.svg)](https://github.com/Ahmadfraz12/LendingClub_Capstone/actions/workflows/integration-e2e.yml)
+
 A full-stack machine learning application that predicts loan default risk using an XGBoost model trained on 1.3M+ LendingClub loan records, with a Flask REST API backend and Angular frontend.
 
 ## Project Overview
