@@ -1,0 +1,49 @@
+---
+# The containers have no Python, so facts are off and we use the "raw" module.
+# Idempotent pattern: check first (never "changed"), install only when missing.
+
+- name: Install htop in the PHP container (Debian, apt)
+  hosts: php_containers
+  gather_facts: false
+  tasks:
+    - name: Check if htop is installed
+      ansible.builtin.raw: "dpkg -s htop >/dev/null 2>&1 && echo present || echo absent"
+      register: htop_check
+      changed_when: false
+
+    - name: Install htop only when it is missing
+      ansible.builtin.raw: "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq htop"
+      when: "'absent' in htop_check.stdout"
+      changed_when: true
+
+- name: Install htop in the nginx container (Alpine, apk)
+  hosts: nginx_containers
+  gather_facts: false
+  tasks:
+    - name: Check if htop is installed
+      ansible.builtin.raw: "apk info -e htop >/dev/null 2>&1 && echo present || echo absent"
+      register: htop_check
+      changed_when: false
+
+    - name: Install htop only when it is missing
+      ansible.builtin.raw: "apk add --no-cache htop"
+      when: "'absent' in htop_check.stdout"
+      changed_when: true
+
+- name: Verify the monitoring tool in every container
+  hosts: containers
+  gather_facts: false
+  tasks:
+    - name: Ask htop for its version
+      ansible.builtin.raw: "htop --version"
+      register: htop_version
+      changed_when: false
+
+    - name: Show the version
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ htop_version.stdout | trim }}"
+
+    - name: Fail if htop did not answer
+      ansible.builtin.assert:
+        that: "'htop' in htop_version.stdout"
+        fail_msg: "htop is not working in {{ inventory_hostname }}"
