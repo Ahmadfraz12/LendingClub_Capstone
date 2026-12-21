@@ -1,21 +1,21 @@
 services:
-  backend:
-    build: ./backend
-    container_name: lendingclub-backend
+  api:
+    build:
+      context: ./php-api
+      target: runtime
+    container_name: lendingclub-php-api
+    environment:
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200,http://localhost:8080}
+    ports:
+      - "${API_PORT:-8000}:80"
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 20s
 
   frontend:
     build: ./frontend
     container_name: lendingclub-frontend
     ports:
-      - "8080:80"
+      - "${WEB_PORT:-8080}:80"
     depends_on:
-      backend:
+      api:
         condition: service_healthy
     restart: unless-stopped
